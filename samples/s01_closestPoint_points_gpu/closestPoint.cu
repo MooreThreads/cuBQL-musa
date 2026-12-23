@@ -10,7 +10,15 @@
 #include "cuBQL/bvh.h"
 #include "cuBQL/builder/cuda.h"
 // some specialized query kernels for find-closest, on 'points' data
+#if defined(__MUSACC__) && !defined(__HIPCC__)
+# define CUBQL_MUSA_POINT_QUERY_HIPCC 1
+# define __HIPCC__ 1
+#endif
 #include "cuBQL/queries/pointData/findClosest.h"
+#if defined(CUBQL_MUSA_POINT_QUERY_HIPCC)
+# undef __HIPCC__
+# undef CUBQL_MUSA_POINT_QUERY_HIPCC
+#endif
 // helper class to generate various data distributions
 #include "samples/common/Generator.h"
 

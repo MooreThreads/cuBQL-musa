@@ -11,7 +11,7 @@
 
 namespace cuBQL {
   
-#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__)
+#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__) || defined(__MUSA_ARCH__)
 // #if defined(__CUDACC__) || defined(__HIPCC__)
   // make sure we use the built-in cuda functoins that use floats, not
   // the c-stdlib ones that use doubles.
@@ -22,7 +22,7 @@ namespace cuBQL {
   using std::max;
 #endif
 
-#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__)
+#if defined(__CUDA_ARCH__) || defined(__HIP_DEVICE_COMPILE__) || defined(__MUSA_ARCH__)
 // #if defined(__CUDA_ARCH__) || defined(__HIPCC__)
 # define CUBQL_INF CUDART_INF_F
 // # define CUBQL_INF ::cuda::std::numeric_limits<float>::infinity()
@@ -30,7 +30,10 @@ namespace cuBQL {
 # define CUBQL_INF std::numeric_limits<float>::infinity()
 #endif
 
-#if defined(__CUDA_ARCH__) || defined(__HIPCC__)
+#if defined(__MUSACC__)
+    inline __cubql_both float __int_as_float(int i) { return __builtin_bit_cast(float,i); }
+    inline __cubql_both int __float_as_int(float f) { return __builtin_bit_cast(int,f); }
+#elif defined(__CUDA_ARCH__) || defined(__HIPCC__) || defined(__MUSA_ARCH__)
 #else
     inline __cubql_both float __int_as_float(int i) { return (const float &)i; }
     inline __cubql_both int __float_as_int(float f) { return (const int &)f; }
@@ -64,4 +67,3 @@ namespace cuBQL {
   // inline __cubql_both float sqrt(float f) { return ::sqrtf(f); }
   // inline __cubql_both double sqrt(double d) { return ::sqrt(d); }
 }
-

@@ -24,7 +24,9 @@
 # include <execinfo.h>
 # include <sys/time.h>
 #endif
-#if defined(__HIPCC__)
+#if defined(__MUSACC__)
+#  include "cuBQL/builder/cuda/musa_compat.h"
+#elif defined(__HIPCC__)
 #  include <hip/hip_runtime.h>
 #  include <hip/driver_types.h>
 #  include <hip/hip_runtime.h>
@@ -125,7 +127,7 @@ using cudaMemPool_t = hipMemPool_t;
 #endif
 #endif
 
-#if defined(__CUDACC__)
+#if defined(__CUDACC__) || defined(__MUSACC__)
 # define __cubql_device   __device__
 # define __cubql_host     __host__
 #elif defined(__HIPCC__)
@@ -344,7 +346,7 @@ namespace cuBQL {
 
 
 
-#if defined(__CUDACC__) || defined(__HIPCC__)
+#if defined(__CUDACC__) || defined(__HIPCC__) || defined(__MUSACC__)
 
 #define CUBQL_RAISE(MSG) ::cuBQL::detail::cubqlRaise_impl(MSG);
 
@@ -459,5 +461,3 @@ namespace cuBQL {
   inline __cubql_both double abst(double f) { return (f < 0. ) ? -f : f; }
   
 };
-
-

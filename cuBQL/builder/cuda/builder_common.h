@@ -6,7 +6,10 @@
 
 #include "cuBQL/bvh.h"
 // #include "cuBQL/builder/cuda.h"
-#ifdef __HIPCC__
+#if defined(__MUSACC__)
+# include "cuBQL/builder/cuda/musa_compat.h"
+# include <cub/cub.cuh>
+#elif defined(__HIPCC__)
 # include <hipcub/hipcub.hpp>
 #else
 # include <cub/cub.cuh>
@@ -283,4 +286,3 @@ namespace cuBQL {
 
   } // ::cuBQL::gpuBuilder_impl
 } // ::cuBQL
-

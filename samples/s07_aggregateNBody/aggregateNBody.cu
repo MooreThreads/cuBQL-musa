@@ -9,7 +9,15 @@
 #include "cuBQL/bvh.h"
 #include "cuBQL/builder/cuda.h"
 // some specialized query kernels for find-closest, on 'points' data
+#if defined(__MUSACC__) && !defined(__HIPCC__)
+# define CUBQL_MUSA_POINT_QUERY_HIPCC 1
+# define __HIPCC__ 1
+#endif
 #include "cuBQL/queries/pointData/findClosest.h"
+#if defined(CUBQL_MUSA_POINT_QUERY_HIPCC)
+# undef __HIPCC__
+# undef CUBQL_MUSA_POINT_QUERY_HIPCC
+#endif
 // helper class to generate various data distributions
 #include "samples/common/Generator.h"
 
@@ -91,7 +99,7 @@ namespace nBody {
       entire tree. FOr our simple n-body mock-up, it's simply a float
       to track sum_i{1/sqrDistance(queryPoint,dataPoint[i])} */
   struct ResultType {
-    float sumOfForces;
+    float *sumOfForces;
   };
 
   /*! callback function that checks if a subtree can be approximated;
@@ -126,7 +134,7 @@ namespace nBody {
       && (sqrDiag / sqrDist <= approxThreshold);
 
     if (canApproximate) {
-      result.sumOfForces
+      *result.sumOfForces
         += nodeAggregates[nodeID].numBodiesInSubtree
         *  (1.f/sqrDist);
       /* yes we DID approximate the subtree (cuBQL doesn't need to
@@ -147,7 +155,7 @@ namespace nBody {
   {
     float sqrDist = sqrLength(prims[primID]-queryPoint);
     if (sqrDist != 0.f)
-      result.sumOfForces += 1.f/sqrDist;
+      *result.sumOfForces += 1.f/sqrDist;
   }
 }
 
@@ -164,7 +172,8 @@ void runQueries(float *d_results,
   if (tid >= numQueries) return;
   
   vec3f queryPoint = d_queries[tid];
-  nBody::ResultType result = { 0.f };
+  float sumOfForces = 0.f;
+  nBody::ResultType result = { &sumOfForces };
   /* run a cuBQL "approximate/aggregate" traversal, which requires two
      callbacks: one that tries to approximate a subtree (using
      pre-aggregated data), and one that processes individual
@@ -178,7 +187,7 @@ void runQueries(float *d_results,
      nBody::approximateSubtree,
      nBody::processPrim
      );
-  d_results[tid] = result.sumOfForces;
+  d_results[tid] = sumOfForces;
 }
 
 

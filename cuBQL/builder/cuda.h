@@ -3,7 +3,9 @@
 
 #pragma once
 
-#ifdef __HIPCC__
+#if defined(__MUSACC__)
+# include "cuBQL/builder/cuda/musa_compat.h"
+#elif defined(__HIPCC__)
 # include <hip/hip_runtime.h>
 #else
 # include <cuda_runtime_api.h>
@@ -57,7 +59,7 @@ namespace cuBQL {
 // hipMallocAsync and the hipMemPool API are available on ROCm; on the HIP
 // toolchain CUDART_VERSION is undefined (0), so select the async path
 // explicitly there. The CUDA arm keeps its >= 11020 floor unchanged.
-#if defined(__HIPCC__) || CUDART_VERSION >= 11020
+#if defined(__MUSACC__) || defined(__HIPCC__) || CUDART_VERSION >= 11020
   /* Allocator that uses cudaMallocAsync to allocate memory. This can
      be much faster than cudaMalloc because it doesn't require a
      device sync for each malloc; but .. CAREFUL: to get memory to be
@@ -250,7 +252,7 @@ namespace cuBQL {
 
 }
 
-#if defined(__CUDACC__) || defined(__HIPCC__)
+#if defined(__CUDACC__) || defined(__HIPCC__) || defined(__MUSACC__)
 # ifdef CUBQL_GPU_BUILDER_IMPLEMENTATION
 #  include "cuBQL/builder/cuda/gpu_builder.h"  
 #  include "cuBQL/builder/cuda/sm_builder.h"  
@@ -260,7 +262,6 @@ namespace cuBQL {
 #  include "cuBQL/builder/cuda/wide_gpu_builder.h"  
 # endif
 #endif
-
 
 
 

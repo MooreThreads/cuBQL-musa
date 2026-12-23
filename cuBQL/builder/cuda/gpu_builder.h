@@ -50,7 +50,17 @@ namespace cuBQL {
         // unless explicitly specified, use default for spatial median
         // builder:
         buildConfig.makeLeafThreshold = 1;
+#if defined(__MUSACC__)
+      /* MCC 5.3 miscompiles the shared-memory spatial-median split kernel
+         when a subtree is actually split (the resulting node count is zero).
+         Use cuBQL's production radix builder on MUSA; this keeps the public
+         gpuBuilder entry point and its refit/free ownership semantics while
+         leaving CUDA and HIP on their original path. */
+      cuda::radixBuilder(bvh,boxes,numBoxes,buildConfig,s,memResource);
+      return; // radixBuilder performs its own refit
+#else
       gpuBuilder_impl::build(bvh,boxes,numBoxes,buildConfig,s,memResource);
+#endif
     }
     cuBQL::cuda::refit(bvh,boxes,s,memResource);
   }
@@ -70,4 +80,3 @@ namespace cuBQL {
   }
   
 } // ::cuBQL
-

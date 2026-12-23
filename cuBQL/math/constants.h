@@ -5,13 +5,13 @@
 
 #include <limits>
 #include <limits.h>
-#if defined(__CUDACC__) && !defined(CUDART_INF_F)
+#if (defined(__CUDACC__) || defined(__MUSACC__)) && !defined(CUDART_INF_F)
 #include <math_constants.h>
 #endif
-#if defined(__HIPCC__)
-// CUDA's <math_constants.h> (the CUDART_* device float constants) has no HIP
-// analogue; provide the ones cuBQL uses so the shared device code compiles
-// unchanged on the HIP path.
+#if defined(__HIPCC__) || defined(__MUSACC__)
+// CUDA's <math_constants.h> (the CUDART_* device float constants) has no
+// equivalent on HIP or MUSA; provide the ones cuBQL uses so the shared device
+// code compiles unchanged on those paths.
 # ifndef CUDART_INF_F
 #  define CUDART_INF_F __builtin_huge_valf()
 # endif
@@ -66,7 +66,7 @@ namespace cuBQL {
 
   static struct NegInfTy
   {
-#ifdef __CUDA_ARCH__
+#if defined(__CUDA_ARCH__) || defined(__MUSA_ARCH__)
     __device__ operator          double   ( ) const { return -CUDART_INF; }
     __device__ operator          float    ( ) const { return -CUDART_INF_F; }
 #else
@@ -86,7 +86,7 @@ namespace cuBQL {
   } neg_inf MAYBE_UNUSED;
 
   inline __cubql_both float infty() {
-#if defined(__CUDA_ARCH__)
+#if defined(__CUDA_ARCH__) || defined(__MUSA_ARCH__)
     return CUDART_INF_F; 
 #else
     return std::numeric_limits<float>::infinity(); 
@@ -95,7 +95,7 @@ namespace cuBQL {
   
   static struct PosInfTy
   {
-#ifdef __CUDA_ARCH__
+#if defined(__CUDA_ARCH__) || defined(__MUSA_ARCH__)
     __device__ operator          double   ( ) const { return CUDART_INF; }
     __device__ operator          float    ( ) const { return CUDART_INF_F; }
 #else
@@ -116,7 +116,7 @@ namespace cuBQL {
 
   static struct NaNTy
   {
-#ifdef __CUDA_ARCH__
+#if defined(__CUDA_ARCH__) || defined(__MUSA_ARCH__)
     __device__ operator double( ) const { return CUDART_NAN; }
     __device__ operator float ( ) const { return CUDART_NAN_F; }
 #else
@@ -127,7 +127,7 @@ namespace cuBQL {
 
   static struct UlpTy
   {
-#ifdef __CUDA_ARCH__
+#if defined(__CUDA_ARCH__) || defined(__MUSA_ARCH__)
     // todo
 #else
     __cubql_both operator double( ) const { return std::numeric_limits<double>::epsilon(); }

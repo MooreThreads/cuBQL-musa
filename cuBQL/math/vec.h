@@ -46,7 +46,7 @@ namespace cuBQL {
     equivalent, let's also create a 'invalid_t' to be used by
     default */
 
-#if defined(__CUDACC__) || defined(__HIPCC__)
+#if defined(__CUDACC__) || defined(__HIPCC__) || defined(__MUSACC__)
 #else
   struct float2 { float x, y; };
   struct float3 { float x, y, z; };
@@ -84,7 +84,7 @@ namespace cuBQL {
     using cuda_t = typename cuda_eq_t<T,2>::type;
     inline __cubql_both operator cuda_t() { cuda_t t; t.x = x; t.y = y; return t; }
 #endif
-#if defined(__CUDACC__) || defined(__HIPCC__)
+#if defined(__CUDACC__) || defined(__HIPCC__) || defined(__MUSACC__)
     /*! allow to typecast that to a dim3, so it can be used as a cuda kernel launch dim */
     inline __cubql_both operator dim3() { dim3 t; t.x = x; t.y = y; t.z = 1; return t; }
 #endif
@@ -96,7 +96,7 @@ namespace cuBQL {
     inline __cubql_both T  operator[](int i) const { return (i==2)?z:(i?y:x); }
     inline __cubql_both T &operator[](int i)       { return (i==2)?z:(i?y:x); }
     /*! auto-cast to equivalent cuda type */
-#if defined(__CUDACC__) || defined(__HIPCC__)
+#if defined(__CUDACC__) || defined(__HIPCC__) || defined(__MUSACC__)
     /*! allow to typecast that to a dim3, so it can be used as a cuda kernel launch dim */
     inline __cubql_both operator dim3() { dim3 t; t.x = x; t.y = y; t.z = z; return t; }
 #endif
@@ -500,7 +500,7 @@ namespace cuBQL {
 // #endif
   }
   inline __cubql_both float abs(float d) {
-#if defined(__CUDA_ARCH__) || defined(__CUDACC__)
+#if defined(__CUDA_ARCH__) || defined(__CUDACC__) || defined(__MUSACC__)
     return abs(d);
 #else
     return std::abs(d);
@@ -825,4 +825,3 @@ namespace cuBQL {
   // ------------------------------------------------------------------
   
 }
-

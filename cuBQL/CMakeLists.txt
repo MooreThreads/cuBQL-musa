@@ -31,6 +31,7 @@ target_sources(cuBQL INTERFACE
   builder/cpu/spatialMedian.h
   # cuda side builder(s)
   builder/cuda.h
+  builder/cuda/musa_compat.h
   builder/cuda/builder_common.h
   builder/cuda/sm_builder.h
   builder/cuda/sah_builder.h
@@ -161,6 +162,5 @@ target_link_libraries(cuBQL_queries
   INTERFACE
   cuBQL
   )
-
 
 
